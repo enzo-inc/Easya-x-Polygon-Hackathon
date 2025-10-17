@@ -1,70 +1,213 @@
-# Getting Started with Create React App
+# LangGraph Weather Agent
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A complete LangGraph agent implementation with FastAPI backend and CLI interface for fetching weather information across multiple cities.
 
-## Available Scripts
+## Architecture
 
-In the project directory, you can run:
+This implementation follows the diagram architecture with:
 
-### `npm start`
+- **LangGraph Agent**: Core agent with parallel tool execution for weather queries
+- **Weather Tools**: Three independent tools for fetching weather (SF, LDN, XYZ)
+- **FastAPI Backend**: REST API server for agent interaction
+- **UI Client**: Command-line interface for user interaction
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## Components
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+### 1. LangGraph Agent (`langgraph_agent.py`)
+- Implements a stateful agent using LangGraph
+- Supports parallel tool execution for multiple cities
+- Three weather tools: San Francisco (SF), London (LDN), and XYZ
+- State management with message history and weather data
 
-### `npm test`
+### 2. FastAPI Server (`fastapi_server.py`)
+- REST API endpoints for weather queries
+- CORS-enabled for frontend integration
+- Endpoints:
+  - `POST /weather` - Query weather with natural language
+  - `GET /weather/city/{city_code}` - Get weather for specific city
+  - `GET /cities` - List available cities
+  - `GET /health` - Health check
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+### 3. UI Client (`ui_client.py`)
+- Interactive command-line interface
+- Menu-driven interaction
+- Options for querying all cities, specific cities, or custom queries
+- Error handling and formatted output
 
-### `npm run build`
+## Installation
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+```bash
+# Install dependencies
+pip install -r requirements.txt
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Usage
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+### Step 1: Start the FastAPI Server
 
-### `npm run eject`
+```bash
+python fastapi_server.py
+```
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+The server will start on `http://localhost:8000`
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+### Step 2: Run the UI Client
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+In a new terminal:
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+```bash
+python ui_client.py
+```
 
-## Learn More
+### Step 3: Use the Interactive Menu
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+The UI provides several options:
+1. Get weather for all cities
+2. Get weather for specific city (sf, ldn, or xyz)
+3. List available cities
+4. Custom query
+5. Health check
+6. Exit
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+## Direct Agent Usage
 
-### Code Splitting
+You can also use the agent directly:
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+```python
+from langgraph_agent import create_weather_agent
+from langchain_core.messages import HumanMessage
 
-### Analyzing the Bundle Size
+# Create agent
+agent = create_weather_agent()
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+# Run query
+initial_state = {
+    "messages": [HumanMessage(content="Get weather for all cities")],
+    "city_requests": [],
+    "weather_data": {}
+}
 
-### Making a Progressive Web App
+result = agent.invoke(initial_state)
+print(result["messages"][-1].content)
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+## API Examples
 
-### Advanced Configuration
+### Using curl
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+```bash
+# Get weather for all cities
+curl -X POST http://localhost:8000/weather \
+  -H "Content-Type: application/json" \
+  -d '{"query": "Get weather for all cities"}'
 
-### Deployment
+# Get weather for specific city
+curl http://localhost:8000/weather/city/sf
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+# List available cities
+curl http://localhost:8000/cities
 
-### `npm run build` fails to minify
+# Health check
+curl http://localhost:8000/health
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+### Using Python requests
+
+```python
+import requests
+
+# Query weather
+response = requests.post(
+    "http://localhost:8000/weather",
+    json={"query": "Get weather for SF and LDN"}
+)
+print(response.json())
+
+# Get specific city
+response = requests.get("http://localhost:8000/weather/city/ldn")
+print(response.json())
+```
+
+## Features
+
+- **Parallel Tool Execution**: Agent can call multiple weather tools simultaneously
+- **Stateful Processing**: Maintains conversation history and accumulated data
+- **RESTful API**: Clean API design with proper error handling
+- **Interactive UI**: User-friendly command-line interface
+- **Extensible**: Easy to add new cities or weather sources
+
+## Extending the Agent
+
+### Adding a New City
+
+1. Add a new tool in `langgraph_agent.py`:
+
+```python
+@tool
+def get_weather_in_nyc() -> dict:
+    """Get current weather in New York City (NYC)"""
+    return {
+        "city": "New York",
+        "temperature": 70,
+        "condition": "Clear",
+        "humidity": 60,
+        "timestamp": datetime.now().isoformat()
+    }
+```
+
+2. Add the tool to the `weather_tools` list
+3. Update the `call_agent` function to handle the new city
+4. Update the FastAPI server city mappings
+
+### Integrating Real Weather API
+
+Replace the mock data in weather tools with actual API calls:
+
+```python
+@tool
+def get_weather_in_sf() -> dict:
+    """Get current weather in San Francisco"""
+    api_key = os.getenv("WEATHER_API_KEY")
+    response = requests.get(
+        f"https://api.weatherapi.com/v1/current.json?key={api_key}&q=San Francisco"
+    )
+    data = response.json()
+    return {
+        "city": "San Francisco",
+        "temperature": data["current"]["temp_f"],
+        "condition": data["current"]["condition"]["text"],
+        "humidity": data["current"]["humidity"],
+        "timestamp": data["current"]["last_updated"]
+    }
+```
+
+## Development
+
+### Running Tests
+
+```bash
+# Test the agent directly
+python langgraph_agent.py
+
+# Test the API server
+python fastapi_server.py
+# Then visit http://localhost:8000/docs for interactive API documentation
+```
+
+### API Documentation
+
+When the FastAPI server is running, visit:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## Requirements
+
+- Python 3.9+
+- LangGraph 0.0.20+
+- LangChain 0.1.0+
+- FastAPI 0.104.0+
+- Uvicorn 0.24.0+
+
+## License
+
+This is a demonstration implementation based on the provided architecture diagram.

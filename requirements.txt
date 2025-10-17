@@ -1,0 +1,15 @@
+# LangGraph and LangChain dependencies
+langgraph>=0.0.20
+langchain>=0.1.0
+langchain-core>=0.1.0
+
+# FastAPI and web server dependencies
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+pydantic>=2.0.0
+
+# HTTP client for UI
+requests>=2.31.0
+
+# Additional utilities
+python-dotenv>=1.0.0
