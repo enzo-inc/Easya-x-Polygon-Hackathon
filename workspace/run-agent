@@ -1,0 +1,9 @@
+#!/usr/bin/env -S uv run python3
+"""
+Entry point script for the LangGraph Agent CLI
+"""
+import sys
+from gen.cli import main
+
+if __name__ == "__main__":
+    sys.exit(main())
