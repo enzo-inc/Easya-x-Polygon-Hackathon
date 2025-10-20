@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Entry point script for the LangGraph Agent CLI
+
+# Get the script directory
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# Use the virtual environment python
+exec "$SCRIPT_DIR/.venv/bin/python" -c "
+import sys
+import os
+
+# Add the src directory to Python path
+sys.path.insert(0, os.path.join('$SCRIPT_DIR', 'src'))
+
+from gen.cli import main
+
+if __name__ == '__main__':
+    main()
+" "$@"
