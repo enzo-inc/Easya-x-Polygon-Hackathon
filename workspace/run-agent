@@ -1,0 +1,8 @@
+#!/usr/bin/env python3
+"""Run-agent script - Entry point for the weather agent CLI."""
+
+import sys
+from gen.cli import main
+
+if __name__ == "__main__":
+    sys.exit(main())

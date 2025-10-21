@@ -1,0 +1,124 @@
+=== WEATHER AGENT DEMO OUTPUT ===
+
+1. HELP COMMAND
+===============
+
+$ ./run-agent --help
+
+ Usage: run-agent [OPTIONS] COMMAND [ARGS]...                                   
+                                                                                
+ Weather Agent CLI - Get weather information for different cities               
+                                                                                
+╭─ Options ────────────────────────────────────────────────────────────────────╮
+│ --help          Show this message and exit.                                  │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Commands ───────────────────────────────────────────────────────────────────╮
+│ query         Query weather information for a city.                          │
+│ interactive   Start an interactive weather query session.                    │
+│ info          Display information about the agent architecture.              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+
+2. INFO COMMAND
+===============
+
+$ ./run-agent info
+
+╭───────────────────────────── Agent Information ──────────────────────────────╮
+│ Weather Agent Architecture                                                   │
+│                                                                              │
+│ Nodes:                                                                       │
+│   • UI - Entry point for user queries                                        │
+│   • FastAPI - Router for weather tools                                       │
+│   • GET WEATHER IN SF - San Francisco weather tool                           │
+│   • GET WEATHER IN LDN - London weather tool                                 │
+│   • GET WEATHER IN XYZ - Generic city weather tool                           │
+│                                                                              │
+│ Flow:                                                                        │
+│   START → UI → FastAPI → [Weather Tool] → END                                │
+│                                                                              │
+│ Technologies:                                                                │
+│   • LangGraph - Agent orchestration                                          │
+│   • Typer - CLI framework                                                    │
+│   • Rich - Terminal formatting                                               │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+
+3. QUERY SAN FRANCISCO
+======================
+
+$ ./run-agent query "San Francisco"
+
+╭─────────────────────────────── Weather Agent ────────────────────────────────╮
+│ Query: What's the weather in San Francisco?                                  │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+
+Results:
+      Weather Information      
+┏━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Field       ┃ Value         ┃
+┡━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ City        │ San Francisco │
+│ Temperature │ 68°F          │
+│ Condition   │ Partly Cloudy │
+│ Humidity    │ 65%           │
+└─────────────┴───────────────┘
+
+✓ Query completed successfully!
+
+
+4. QUERY LONDON (VERBOSE)
+==========================
+
+$ ./run-agent query "London" --verbose
+
+╭─────────────────────────────── Weather Agent ────────────────────────────────╮
+│ Query: What's the weather in London?                                         │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+
+Results:
+  Weather Information   
+┏━━━━━━━━━━━━━┳━━━━━━━━┓
+┃ Field       ┃ Value  ┃
+┡━━━━━━━━━━━━━╇━━━━━━━━┩
+│ City        │ London │
+│ Temperature │ 55°F   │
+│ Condition   │ Rainy  │
+│ Humidity    │ 80%    │
+└─────────────┴────────┘
+
+Message History:
+  1. User: What's the weather in London?
+  2. Assistant: Weather in London: 55°F, Rainy
+
+✓ Query completed successfully!
+
+
+5. TEST SUITE
+=============
+
+$ python3 test_agent.py
+
+Running Weather Agent Tests
+==================================================
+
+Test 1: San Francisco
+✓ San Francisco test passed
+
+Test 2: London
+✓ London test passed
+
+Test 3: Generic City (New York)
+✓ Generic city test passed
+
+Test 4: Message Structure
+✓ Message structure test passed
+
+Test 5: Graph Structure
+✓ Graph structure test passed
+
+==================================================
+All tests passed! ✓
+
