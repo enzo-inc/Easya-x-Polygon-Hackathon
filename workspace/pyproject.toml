@@ -1,0 +1,22 @@
+[build-system]
+requires = ["uv_build>=0.9.2,<0.10.0"]
+build-backend = "uv_build"
+
+[project]
+name = "gen"
+version = "0.1.0"
+description = "Automatically generated project by DEVL."
+requires-python = ">=3.12"
+authors = []
+
+dependencies = [
+    "langgraph",
+    "claude-agent-sdk",  # Claude Code Agent SDK
+    "typer",
+    "rich",
+    "requests",
+]
+
+[tool.uv.build-backend]
+module-name = "gen"
+module-root = "src"
